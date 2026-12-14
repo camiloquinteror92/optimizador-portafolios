@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+      - run: docker build -t portfolio .
+      - name: Prueba de humo del contenedor
+        run: |
+          docker run -d -p 8000:8000 --name api portfolio
+          curl --retry 10 --retry-all-errors --retry-delay 1 -fsS localhost:8000/health
+          curl -fsS localhost:8000/optimize-portfolio -F file=@examples/returns.csv -F risk_level=1.0 -F max_weight=0.15

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimizador de portafolios</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2.5rem auto; padding: 0 1rem; color: #1c2430; }
+  form { display: grid; gap: 1rem; margin: 1.5rem 0; }
+  label { display: grid; gap: .25rem; font-weight: 600; }
+  small { font-weight: 400; color: #596475; }
+  input, button { font: inherit; padding: .5rem .6rem; border: 1px solid #b6bfcc; border-radius: 6px; }
+  button { background: #1b4fd8; color: #fff; border: 0; font-weight: 600; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  td { padding: .35rem 0; border-bottom: 1px solid #e3e7ed; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .error { color: #a61b1b; }
+</style>
+<h1>Optimizador de portafolios</h1>
+<p>Busca el mayor retorno esperado sin pasar del riesgo que usted elija. Esta página usa la misma API:
+  <code>POST /optimize-portfolio</code>.</p>
+<form id="form">
+  <label>Retornos diarios (CSV) <small>Si no elige archivo, se usa <a href="/returns.csv">el del enunciado</a>.</small>
+    <input type="file" name="file" accept=".csv"></label>
+  <label>risk_level <small>Volatilidad anual máxima: 0.15 es 15 %.</small>
+    <input name="risk_level" type="number" step="any" min="0" value="0.15" required></label>
+  <label>max_weight <small>Peso máximo por activo: 0.25 es 25 %.</small>
+    <input name="max_weight" type="number" step="any" min="0" max="1" value="0.25" required></label>
+  <button>Optimizar</button>
+</form>
+<div id="result" aria-live="polite"></div>
+<script>
+  const result = document.getElementById("result");
+  const pct = (x) => (x * 100).toFixed(2) + " %";
+  document.getElementById("form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    result.textContent = "Calculando…";
+    try {
+      if (!data.get("file").size) data.set("file", await (await fetch("/returns.csv")).blob(), "returns.csv");
+      const response = await fetch("/optimize-portfolio?details=true", { method: "POST", body: data });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error.message);
+      show(body);
+    } catch (error) {
+      const p = document.createElement("p");
+      p.className = "error";
+      p.textContent = error.message;
+      result.replaceChildren(p);
+    }
+  });
+  function show({ optimal_portfolio, details }) {
+    const summary = document.createElement("p");
+    summary.textContent = `Retorno histórico anual ${pct(details.expected_annual_return)} · Volatilidad anual ${pct(details.annual_volatility)}. ${details.warnings.join(" ")}`;
+    const table = document.createElement("table");
+    for (const [ticker, weight] of Object.entries(optimal_portfolio).sort((a, b) => b[1] - a[1])) {
+      const row = table.insertRow();
+      row.insertCell().textContent = ticker;
+      row.insertCell().textContent = pct(weight);
+    }
+    result.replaceChildren(summary, table);
+  }
+</script>
+</html>
