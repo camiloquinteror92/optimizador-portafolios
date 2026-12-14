@@ -1,0 +1,7 @@
+redir /portafolio /portafolio/ 308
+handle_path /portafolio/* {
+	request_body {
+		max_size 6MB
+	}
+	reverse_proxy 127.0.0.1:9720
+}

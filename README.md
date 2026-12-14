@@ -2,10 +2,11 @@
 
 API que recibe los retornos diarios de un conjunto de activos y devuelve el portafolio con mayor retorno esperado, sin pasar de un nivel de riesgo ni de un peso máximo por activo.
 
-**Pregunta 2 (arquitectura para producción):** [ARQUITECTURA.md](ARQUITECTURA.md)
+- **Servicio:** https://barrio.carmorstudio.com/portafolio/
+- **Pregunta 2 (arquitectura para producción):** [ARQUITECTURA.md](ARQUITECTURA.md)
 
 ```bash
-curl -X POST http://localhost:8000/optimize-portfolio \
+curl -X POST https://barrio.carmorstudio.com/portafolio/optimize-portfolio \
   -F "file=@examples/returns.csv" \
   -F "risk_level=0.15" \
   -F "max_weight=0.25"
@@ -87,7 +88,7 @@ pytest
 flask --app app.main run -p 8000
 ```
 
-`render.yaml` permite desplegarlo en Render desde este repositorio.
+El servicio público corre en un VPS con systemd y Caddy; la configuración está en `deploy/`.
 
 Las pruebas revisan que se cumplan las restricciones y comparan el resultado con otro algoritmo (SLSQP de SciPy, con la covarianza explícita). La integración continua corre las pruebas, construye la imagen y hace una petición real al contenedor.
 
@@ -96,6 +97,7 @@ app/main.py         HTTP: parámetros, respuesta y errores
 app/returns_csv.py  Lectura y validación del CSV
 app/optimizer.py    El modelo
 scripts/            Medición fuera de la muestra
+deploy/             Servicio de systemd y ruta de Caddy
 ```
 
 Hice el ejercicio con ayuda de IA (Claude), como permite la vacante.

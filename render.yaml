@@ -1,9 +1,0 @@
-services:
-  - type: web
-    name: optimizador-portafolios
-    runtime: docker
-    plan: free
-    healthCheckPath: /health
-    envVars:
-      - key: WEB_CONCURRENCY
-        value: "1"

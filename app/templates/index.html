@@ -19,7 +19,7 @@
 <p>Busca el mayor retorno esperado sin pasar del riesgo que usted elija. Esta página usa la misma API:
   <code>POST /optimize-portfolio</code>.</p>
 <form id="form">
-  <label>Retornos diarios (CSV) <small>Si no elige archivo, se usa <a href="/returns.csv">el del enunciado</a>.</small>
+  <label>Retornos diarios (CSV) <small>Si no elige archivo, se usa <a href="returns.csv">el del enunciado</a>.</small>
     <input type="file" name="file" accept=".csv"></label>
   <label>risk_level <small>Volatilidad anual máxima: 0.15 es 15 %.</small>
     <input name="risk_level" type="number" step="any" min="0" value="0.15" required></label>
@@ -36,8 +36,8 @@
     const data = new FormData(event.target);
     result.textContent = "Calculando…";
     try {
-      if (!data.get("file").size) data.set("file", await (await fetch("/returns.csv")).blob(), "returns.csv");
-      const response = await fetch("/optimize-portfolio?details=true", { method: "POST", body: data });
+      if (!data.get("file").size) data.set("file", await (await fetch("returns.csv")).blob(), "returns.csv");
+      const response = await fetch("optimize-portfolio?details=true", { method: "POST", body: data });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error.message);
       show(body);

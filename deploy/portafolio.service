@@ -1,0 +1,28 @@
+[Unit]
+Description=Optimizador de portafolios
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/portafolio
+Environment=OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/portafolio/.venv/bin/gunicorn app.main:app --bind 127.0.0.1:9720 --workers 2 --timeout 30 --max-requests 500
+Restart=on-failure
+RestartSec=3
+# Comparte máquina con otros servicios: topes duros y la menor prioridad.
+MemoryMax=600M
+MemorySwapMax=0
+CPUQuota=50%
+Nice=10
+TasksMax=64
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target
